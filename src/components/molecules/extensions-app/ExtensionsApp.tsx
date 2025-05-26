@@ -1,0 +1,96 @@
+import Header from "../header/Header";
+import Data from "../../../../public/data.json";
+import Extension from "../extension/Extension";
+import Badge from "../../atoms/badge/Badge";
+import { useState, useMemo, useCallback } from "react";
+
+type ExtensionProps = typeof Data[number];
+type FilterType = "all" | "active" | "inactive";
+
+export default function ExtensionsApp() {
+  const [extensions, setExtensions] = useState<ExtensionProps[]>(Data);
+  const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
+
+  const filteredExtensions = useMemo(
+    () => {
+      switch (selectedFilter) {
+        case "active":
+          return extensions.filter(ext => ext.isActive);
+        case "inactive":
+          return extensions.filter(ext => !ext.isActive);
+        default:
+          return extensions;
+      }
+    },
+    [extensions, selectedFilter]
+  );
+
+  const handleFilterChange = useCallback((filter: FilterType) => {
+    setSelectedFilter(filter);
+  }, []);
+
+  const handleRemove = useCallback((name: string) => {
+    setExtensions(prev => prev.filter(item => item.name !== name));
+  }, []);
+
+  const handleToggle = useCallback((name: string, isActive: boolean) => {
+    setExtensions(prev =>
+      prev.map(item => (item.name === name ? { ...item, isActive } : item))
+    );
+  }, []);
+
+  const filters: FilterType[] = ["all", "active", "inactive"];
+
+  return (
+    <main
+      className="w-full max-w-[1440px] px-2 md:px-8 py-16 space-y-8 flex flex-col items-center justify-center mx-auto"
+      aria-label="Extension management"
+    >
+      <Header />
+
+      <section
+        className="w-full flex flex-col md:flex-row justify-between items-center gap-4"
+        aria-labelledby="extension-list-heading"
+      >
+        <h1
+          id="extension-list-heading"
+          className="text-3xl font-NotoSansBold text-white"
+        >
+          Extension List
+        </h1>
+
+        <fieldset className="flex gap-2 border-0 p-0 m-0">
+          <legend className="sr-only">Extension Filters</legend>
+          {filters.map(filter => {
+            const label = filter.charAt(0).toUpperCase() + filter.slice(1);
+            return (
+              <Badge
+                key={filter}
+                variant={filter === selectedFilter ? "active" : "default"}
+                onClick={() => handleFilterChange(filter)}
+                aria-pressed={filter === selectedFilter}
+                aria-label={`Filter ${label} extensions`}
+              >
+                {label}
+              </Badge>
+            );
+          })}
+        </fieldset>
+      </section>
+
+      <section
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full"
+        aria-label="Extension Grid"
+      >
+        {filteredExtensions.map(item =>
+          <Extension
+            key={item.name}
+            {...item}
+            handleRemove={() => handleRemove(item.name)}
+            handleEnable={(state: boolean) => handleToggle(item.name, state)}
+          />
+        )}
+      </section>
+    </main>
+  );
+}
