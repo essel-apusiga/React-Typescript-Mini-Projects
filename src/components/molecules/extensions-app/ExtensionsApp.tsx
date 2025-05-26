@@ -79,17 +79,28 @@ export default function ExtensionsApp() {
       </section>
 
       <section
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full justify-center items-center"
         aria-label="Extension Grid"
       >
-        {filteredExtensions.map(item =>
-          <Extension
-            key={item.name}
-            {...item}
-            handleRemove={() => handleRemove(item.name)}
-            handleEnable={(state: boolean) => handleToggle(item.name, state)}
-          />
-        )}
+        {
+          filteredExtensions.length > 0 ? (
+            filteredExtensions.map(ext => (
+              <Extension
+                key={ext.name}
+                logo={ext.logo}
+                name={ext.name}
+                description={ext.description}
+                isActive={ext.isActive}
+                handleRemove={() => handleRemove(ext.name)}
+                handleEnable={(state: boolean) => handleToggle(ext.name, state)}
+              />
+            ))
+          ) : (
+            <p className="text-white text-lg font-NotoSansRegular">
+              No extensions found.
+            </p>
+          )
+        }
       </section>
     </main>
   );
